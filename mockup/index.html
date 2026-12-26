@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>OpenSkillBridge — MVP demo</title>
+<style>
+:root{
+  --bg:#eef2f1; --panel:#ffffff; --panel2:#f4f7f6; --ink:#14201e; --muted:#5a6b68;
+  --line:#d8e2df; --teal:#0b6b5e; --teal-d:#084f45; --teal-soft:#e2f1ed;
+  --amber:#d97706; --amber-soft:#fdf0dd; --red:#b42318; --red-soft:#fdecea;
+  --blue:#1d5fa8; --blue-soft:#e6f0fa; --radius:14px;
+  --shadow:0 1px 2px rgba(16,40,36,.06),0 8px 24px rgba(16,40,36,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1514;--panel:#16201e;--panel2:#1b2826;--ink:#e8f0ee;--muted:#9db3ae;
+  --line:#2a3a37;--teal:#2fbfa8;--teal-d:#5fd8c4;--teal-soft:#14332e;
+  --amber:#f2b04a;--amber-soft:#3a2c12;--red:#ff9a8f;--red-soft:#3d1d19;
+  --blue:#7db8ec;--blue-soft:#18304a;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(26px,4.5vw,40px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:0 0 8px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+p{line-height:1.55}
+.lead{color:var(--muted);font-size:17px;max-width:680px;margin:0 0 18px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.badge{background:var(--teal-soft);color:var(--teal-d);border:1px solid var(--line);
+  padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.badge.demo{background:var(--amber-soft);color:var(--amber)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 18px}
+.step{flex:1 1 120px;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;
+  background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:13.5px;font-weight:600;text-align:left}
+.step .n{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--panel);
+  border:1.5px solid var(--line);display:grid;place-items:center;font-size:12.5px}
+.step.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.step.on .n{background:#fff;color:var(--teal-d);border-color:#fff}
+.step.done{color:var(--teal-d)}
+.step.done .n{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-d)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:22px}
+.view{display:none}.view.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.view.on{animation:none}html{scroll-behavior:auto}}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 20px}
+.how{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+.how .ic{font-size:22px;margin-bottom:8px}
+.how p{margin:0;color:var(--muted);font-size:14px}
+.drop{border:2px dashed var(--teal);border-radius:var(--radius);background:var(--teal-soft);
+  padding:30px 20px;text-align:center;transition:background .15s}
+.drop.drag{background:var(--amber-soft)}
+.drop p{margin:6px 0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel);padding:10px 18px;font-weight:650;font-size:15px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{padding:7px 13px;font-size:13.5px;min-height:36px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.note{font-size:13.5px;color:var(--muted)}
+.fileok{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;display:none;text-align:left}
+.fileok.on{display:block}
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+label.f{display:block;font-weight:650;font-size:14px}
+label.f span{display:block;margin-bottom:7px}
+select,input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);min-height:44px}
+.chipset{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;
+  padding:8px 14px;font-size:14px;font-weight:600;min-height:38px}
+.chip[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.skill{display:inline-flex;align-items:center;gap:7px;background:var(--teal-soft);color:var(--teal-d);
+  border-radius:999px;padding:6px 8px 6px 13px;font-size:13.5px;font-weight:600}
+.skill button{border:0;background:transparent;color:inherit;width:24px;height:24px;min-height:24px;
+  border-radius:50%;font-size:15px;line-height:1;padding:0}
+.skill button:hover{background:var(--panel)}
+.skill.miss{background:var(--amber-soft);color:var(--amber);padding-right:13px}
+.skill.have{padding-right:13px}
+.two{display:grid;grid-template-columns:1.25fr .75fr;gap:16px}
+ul.tight{margin:6px 0;padding-left:20px;line-height:1.6}
+.alert{border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.55}
+.alert.warn{background:var(--amber-soft)}
+.alert.info{background:var(--blue-soft)}
+.progress{height:10px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--teal);transition:width .5s ease}
+.plist{list-style:none;padding:0;margin:16px 0;line-height:2}
+.plist li{color:var(--muted)}
+.plist li.done{color:var(--teal-d);font-weight:650}
+.plist li.act{color:var(--ink);font-weight:650}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 16px}
+.filters label{font-size:13px;font-weight:650}
+.filters select{margin-top:5px;width:auto;min-width:170px}
+.offers{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.offer{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;text-align:left;width:100%;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+.offer:hover{border-color:var(--teal)}
+.offer h3{font-size:17px;margin:0}
+.meta{color:var(--muted);font-size:13.5px;line-height:1.55}
+.score{display:flex;align-items:center;gap:10px}
+.score b{font-size:22px;color:var(--teal-d)}
+.scorebar{flex:1;height:8px;background:var(--panel2);border-radius:999px;overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--teal)}
+.blocker{background:var(--red-soft);color:var(--red);border-radius:9px;padding:8px 11px;
+  font-size:13.5px;font-weight:600;line-height:1.45}
+.save{align-self:flex-start}
+.save[aria-pressed=true]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin:18px 0}
+.tab{border:0;background:transparent;padding:11px 16px;font-weight:650;color:var(--muted);
+  border-bottom:3px solid transparent;margin-bottom:-2px;border-radius:8px 8px 0 0}
+.tab[aria-selected=true]{color:var(--teal-d);border-bottom-color:var(--teal)}
+.tabpane{display:none}.tabpane.on{display:block}
+.doc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
+.doc h3{font-size:18px}
+.study{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px;background:var(--panel)}
+.study .when{font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--amber)}
+.study p{margin:5px 0;font-size:14.5px}
+.gaprow{display:grid;grid-template-columns:190px 1fr 110px;gap:12px;align-items:center;margin:0 0 12px;font-size:14.5px}
+.gapbar{height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.gapbar i{display:block;height:100%;background:var(--amber)}
+section.block{margin-top:34px}
+.arch{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+pre{background:#10201d;color:#d9efe9;border-radius:12px;padding:18px;overflow-x:auto;
+  font-size:13px;line-height:1.6;white-space:pre-wrap;word-break:break-word;
+  font-family:ui-monospace,"SF Mono",Consolas,monospace}
+.road{list-style:none;padding:0;margin:0}
+.road li{padding:11px 0;border-bottom:1px solid var(--line);line-height:1.55}
+.road li:last-child{border-bottom:0}
+.road b{color:var(--teal-d)}
+.toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(80px);background:var(--ink);color:var(--bg);
+  padding:12px 20px;border-radius:999px;font-weight:650;font-size:14.5px;transition:transform .3s;
+  z-index:50;max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%)}
+input[type=password],input[type=url],input[type=number]{width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel);min-height:44px}
+input:disabled{opacity:.65;background:var(--panel2)}
+.engine-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0}
+.engine{border:2px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:18px;text-align:left;width:100%}
+.engine.sel{border-color:var(--teal);background:var(--teal-soft)}
+.engine h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.engine .tag{font-size:12px;font-weight:700;color:var(--teal-d);background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.engine p{color:var(--muted);font-size:14px;margin:6px 0}
+.engine .fields{display:grid;gap:10px;margin-top:12px}
+.engine label{font-size:13px;font-weight:650}
+.engine label span{display:block;margin-bottom:5px}
+.costbox{background:var(--amber-soft);border-radius:12px;padding:16px 18px;margin:16px 0}
+.costbox h3{margin-bottom:6px}
+.checklist{list-style:none;padding:0;margin:8px 0;line-height:1.9}
+.checklist li::before{content:"☐ ";color:var(--teal-d);font-weight:700}
+.verdict{border-radius:12px;padding:14px 16px;font-weight:650;line-height:1.5;margin:14px 0}
+.verdict.go{background:var(--teal-soft);color:var(--teal-d)}
+.verdict.prep{background:var(--amber-soft);color:var(--amber)}
+.verdict.skip{background:var(--red-soft);color:var(--red)}
+@media(max-width:760px){
+  .engine-grid{grid-template-columns:1fr}
+  .grid3,.offers,.two,.arch{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  .gaprow{grid-template-columns:1fr;gap:5px}
+  .filters select{width:100%}
+  .filters label{flex:1 1 100%}
+  .card{padding:17px}
+}
+@media print{
+  body{background:#fff}
+  .wrap>*{display:none!important}
+  #printarea{display:block!important;color:#000}
+}
+#printarea{display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <h1>Dal CV alle offerte giuste,<br>con il piano per prepararti.</h1>
+  <p class="lead">OpenSkillBridge è <strong>open source e gratuito</strong>: il <strong>tuo motore AI</strong>
+  analizza il curriculum, valuta le offerte trovate dai connettori e per ognuna genera tre documenti scaricabili:
+  <strong>recap mansioni</strong>, <strong>recap di compatibilità</strong> e <strong>piano di studi dettagliato</strong>.
+  Chi ospita il portale <strong>non paga i token degli utenti</strong>: ognuno collega il proprio motore
+  (OpenRouter, un endpoint compatibile, un modello locale) o usa modelli gratuiti.</p>
+  <div class="badges">
+    <span class="badge">Open source</span>
+    <span class="badge">Gratis</span>
+    <span class="badge">BYOK: usi il tuo motore AI</span>
+    <span class="badge">Zero costi token per chi ospita</span>
+    <span class="badge">Privacy-first</span>
+    <span class="badge demo">Mockup demo: aziende e offerte inventate</span>
+  </div>
+
+  <nav class="steps" aria-label="Passaggi">
+    <button class="step on" data-goto="v-engine"><span class="n">1</span>Motore AI</button>
+    <button class="step" data-goto="v-upload"><span class="n">2</span>Carica il CV</button>
+    <button class="step" data-goto="v-prefs"><span class="n">3</span>Preferenze</button>
+    <button class="step" data-goto="v-profile"><span class="n">4</span>Profilo estratto</button>
+    <button class="step" data-goto="v-offers"><span class="n">5</span>Offerte compatibili</button>
+    <button class="step" data-goto="v-detail"><span class="n">6</span>Tre documenti</button>
+  </nav>
+
+  <!-- 1 ENGINE BYOK -->
+  <section class="view on" id="v-engine">
+    <div class="card">
+      <div class="row between"><h2>Collega il tuo motore AI</h2><span class="badge">BYOK — Bring Your Own Key</span></div>
+      <p class="note">Il progetto è gratuito e open source proprio perché <strong>chi lo ospita non paga
+      i token AI di nessuno</strong>. Ogni utente collega il proprio motore e paga solo il proprio provider —
+      oppure usa modelli gratuiti o locali e non paga nulla. In questo mockup è tutto simulato:
+      <strong>non inserire chiavi vere</strong>, niente viene salvato o inviato.</p>
+
+      <div class="engine-grid" role="radiogroup" aria-label="Scelta del motore AI">
+        <div class="engine" data-engine="openrouter" role="radio" aria-checked="false" tabindex="0">
+          <h3>OpenRouter <span class="tag">Consigliato per iniziare</span></h3>
+          <p>Una sola chiave, centinaia di modelli. Puoi partire con i modelli <strong>:free</strong>
+          (gratuiti, con limiti di richieste e code possibili) e passare a modelli a pagamento solo se vuoi.</p>
+          <div class="fields">
+            <button class="btn primary small" id="orOauth" type="button">Collega con OpenRouter (OAuth, simulato)</button>
+            <label><span>Oppure chiave API personale (demo, disabilitata)</span>
+              <input type="password" disabled placeholder="sk-or-… non inserire chiavi vere nel mockup" autocomplete="off"></label>
+            <label><span>Modello per analisi massive (economico / free)</span>
+              <select id="orModelFast">
+                <option>Modello gratuito :free (es. un LLM open :free)</option>
+                <option>Modello economico a pagamento</option>
+                <option>Modello intermedio</option>
+              </select></label>
+            <label><span>Modello per i documenti finali (migliore qualità)</span>
+              <select id="orModelFinal">
+                <option>Modello migliore per recap e piano di studi</option>
+                <option>Stesso modello gratuito :free</option>
+                <option>Modello economico a pagamento</option>
+              </select></label>
+            <label><span>Tetto di spesa consigliato sul tuo account OpenRouter (demo)</span>
+              <input type="number" min="0" step="1" value="5" aria-label="Tetto di spesa in dollari, dimostrativo"></label>
+            <p class="note">Consiglio: imposta un limite di credito basso sulla chiave. Se finisce,
+            si ferma tutto: nessuna sorpresa in bolletta.</p>
+          </div>
+        </div>
+
+        <div class="engine" data-engine="custom" role="radio" aria-checked="false" tabindex="0">
+          <h3>Endpoint OpenAI-compatible <span class="tag">La tua chiave</span></h3>
+          <p>Hai già un account OpenAI, Anthropic via gateway, Mistral, Groq o un altro provider
+          compatibile? Punta OpenSkillBridge al suo endpoint con la tua chiave personale.</p>
+          <div class="fields">
+            <label><span>Base URL</span>
+              <input type="url" id="customUrl" placeholder="https://api.tuo-provider.example/v1"></label>
+            <label><span>Modello</span>
+              <input type="text" id="customModel" placeholder="nome-del-modello"></label>
+            <label><span>Chiave API personale (demo, disabilitata)</span>
+              <input type="password" disabled placeholder="Non inserire chiavi vere nel mockup" autocomplete="off"></label>
+          </div>
+        </div>
+
+        <div class="engine" data-engine="local" role="radio" aria-checked="false" tabindex="0">
+          <h3>Modello locale Ollama / LM Studio <span class="tag">Costo token: zero</span></h3>
+          <p>Privacy massima: il CV non lascia il tuo computer. Serve un PC abbastanza potente
+          e il server locale attivo. Se il browser blocca la chiamata, va abilitato il CORS:
+          per Ollama si imposta <code>OLLAMA_ORIGINS</code> sull'origine del portale.</p>
+          <div class="fields">
+            <label><span>Base URL locale</span>
+              <input type="url" id="localUrl" value="http://localhost:11434/v1"></label>
+            <label><span>Modello locale</span>
+              <input type="text" id="localModel" placeholder="es. llama3.1, qwen2.5, mistral"></label>
+            <p class="note">Nessuna chiave, nessun costo per token: paghi solo la tua elettricità.</p>
+          </div>
+        </div>
+
+        <div class="engine sel" data-engine="demo" role="radio" aria-checked="true" tabindex="0">
+          <h3>Modalità demo senza chiave <span class="tag">Selezionata</span></h3>
+          <p>Solo per provare questo mockup: CV, offerte, punteggi e documenti sono inventati
+          ed etichettati come demo. Nel progetto vero, senza motore collegato non parte nessuna analisi AI.</p>
+          <div class="fields"><p class="note">Nessuna chiave richiesta, nessun invio di dati,
+          nessun costo. Quando sei pronto, scegli una delle altre tre opzioni.</p></div>
+        </div>
+      </div>
+
+      <div class="costbox">
+        <h3>Chi paga cosa, in chiaro</h3>
+        <ul class="tight">
+          <li><strong>Chi ospita OpenSkillBridge non paga i token degli utenti.</strong> Il portale è
+          gratuito perché il motore AI lo mette l'utente (BYOK).</li>
+          <li>Paghi solo il tuo provider, in base al tuo uso — oppure <strong>zero</strong> con modelli
+          :free di OpenRouter o un modello locale.</li>
+          <li>La chiave, nel progetto vero, sta <strong>solo nel tuo browser o nella tua installazione
+          self-host</strong>, mai sul server del progetto. Puoi revocarla o cancellarla quando vuoi.</li>
+          <li>Quando possibile le chiamate vanno <strong>dirette dal browser al provider</strong>,
+          senza passare da un server intermedio.</li>
+          <li>Prima delle generazioni lunghe il portale mostra una <strong>stima dei costi</strong>;
+          modello economico per le analisi massive, modello migliore solo per i documenti finali.</li>
+        </ul>
+      </div>
+
+      <div class="row between">
+        <span class="note" id="engineStatus">Motore scelto: <strong>Modalità demo senza chiave</strong> (simulato)</span>
+        <div class="row">
+          <button class="btn" id="testEngine" type="button">Test connessione (simulato)</button>
+          <button class="btn primary" id="engineContinue" type="button">Continua: carica il CV →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 UPLOAD -->
+  <section class="view" id="v-upload">
+    <div class="grid3">
+      <div class="how"><div class="ic" aria-hidden="true">🔑</div><h3>1. Il motore è il tuo</h3>
+        <p>OpenRouter, endpoint compatibile o modello locale: i token li paghi tu al tuo provider, o zero con free/locale.</p></div>
+      <div class="how"><div class="ic" aria-hidden="true">🎯</div><h3>2. Offerte vere, valutate dall'AI</h3>
+        <p>Gli annunci arrivano da connettori e fonti verificabili: l'AI li valuta, non li inventa.</p></div>
+      <div class="how"><div class="ic" aria-hidden="true">📚</div><h3>3. Tre documenti per offerta</h3>
+        <p>Recap mansioni, recap di compatibilità e piano di studi dettagliato, tutti scaricabili.</p></div>
+    </div>
+    <div class="card">
+      <div class="drop" id="drop">
+        <div style="font-size:34px" aria-hidden="true">⬆️</div>
+        <h2>Trascina qui il tuo CV</h2>
+        <p>PDF o DOCX. In questo mockup il file <strong>non viene inviato da nessuna parte</strong>:
+        leggiamo solo il nome, per mostrarti il flusso.</p>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <label class="btn" for="file">Seleziona un file</label>
+          <input type="file" id="file" accept=".pdf,.docx" hidden>
+          <button class="btn primary" id="demoBtn">Usa un CV demo</button>
+        </div>
+        <div class="fileok" id="fileok"></div>
+      </div>
+      <p class="note" style="margin-top:14px">Motore scelto: <strong class="engineName">Modalità demo senza chiave</strong>.
+      Nel progetto vero è quel motore — il tuo — ad analizzare il CV: dati personali rimossi prima dell'analisi,
+      CV cancellabile in ogni momento, chiave solo nel tuo browser o nella tua installazione self-host.</p>
+    </div>
+  </section>
+
+  <!-- 2 PREFS -->
+  <section class="view" id="v-prefs">
+    <div class="card">
+      <h2>Dove e come vuoi lavorare?</h2>
+      <p class="note" id="prefsFor">CV demo caricato. Imposta le preferenze: servono a filtrare le offerte e a segnalare i requisiti bloccanti.</p>
+      <div class="form" style="margin-top:16px">
+        <div><label class="f"><span>Zona</span></label>
+          <div class="chipset" id="zoneChips">
+            <button class="chip" aria-pressed="true">Canton Ticino</button>
+            <button class="chip" aria-pressed="true">Provincia di Varese</button>
+            <button class="chip" aria-pressed="false">Remoto</button>
+          </div></div>
+        <label class="f"><span>Tipo di contratto</span>
+          <select id="contract"><option>Tempo indeterminato</option><option>Determinato</option>
+          <option>Freelance / consulenza</option><option>Qualsiasi</option></select></label>
+        <label class="f"><span>Percentuale / orario</span>
+          <select id="pct"><option>100% (tempo pieno)</option><option>80%</option><option>60%</option>
+          <option>50% o meno</option><option>Qualsiasi</option></select></label>
+        <label class="f"><span>Settore</span>
+          <select id="sector"><option>IT / POS / retail tech</option><option>Hospitality tech</option>
+          <option>Software e integrazioni</option><option>Qualsiasi settore tecnico</option></select></label>
+        <div><label class="f"><span>Lingue che parli</span></label>
+          <div class="chipset" id="langChips">
+            <button class="chip" aria-pressed="true">Italiano</button>
+            <button class="chip" aria-pressed="true">Inglese</button>
+            <button class="chip" aria-pressed="false">Tedesco</button>
+            <button class="chip" aria-pressed="false">Francese</button>
+          </div></div>
+        <label class="f"><span>Modalità</span>
+          <select id="mode"><option>In sede o ibrido</option><option>Solo remoto</option><option>Qualsiasi</option></select></label>
+      </div>
+      <div class="row" style="margin-top:22px">
+        <button class="btn" data-goto="v-upload">← Indietro</button>
+        <button class="btn primary" id="toProfile">Analizza il CV e cerca offerte →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 PROFILE -->
+  <section class="view" id="v-profile">
+    <div class="card">
+      <div class="row between"><h2>Profilo estratto dal CV demo</h2><span class="badge demo">Candidato demo anonimo</span></div>
+      <p class="note">Estratto (simulato) dal tuo motore: <strong class="engineName">Modalità demo senza chiave</strong>.
+      Controlla e correggi: rimuovi le skill sbagliate, aggiungi quelle che mancano.
+      La ricerca parte solo quando confermi tu.</p>
+      <div class="two" style="margin-top:16px">
+        <div>
+          <h3>Skill rilevate <span class="note">(tocca × per rimuovere)</span></h3>
+          <div class="chipset" id="skills" style="margin:10px 0"></div>
+          <div class="row">
+            <input type="text" id="newSkill" placeholder="Aggiungi una skill, es. Docker" style="flex:1;min-width:180px" aria-label="Nuova skill">
+            <button class="btn" id="addSkill">Aggiungi</button>
+          </div>
+          <h3 style="margin-top:22px">Esperienze sintetizzate</h3>
+          <ul class="tight">
+            <li><strong>Project Manager POS &amp; IT</strong> — integrazioni cassa/ERP, roll-out punti vendita, formazione utenti (demo, 8 anni)</li>
+            <li><strong>IT Specialist hospitality</strong> — PMS, pagamenti, helpdesk per strutture ricettive (demo, 4 anni)</li>
+            <li>Automazione con Python, SQL e API REST; reportistica operativa</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Lingue</h3>
+          <ul class="tight"><li>Italiano — madrelingua</li><li>Inglese — buono (B2)</li><li>Tedesco — base (A1)</li></ul>
+          <h3 style="margin-top:18px">Punti forti</h3>
+          <ul class="tight"><li>Conosce sia il lato tecnico sia quello operativo del punto vendita</li>
+          <li>Esperienza su entrambi i lati della frontiera IT–CH</li></ul>
+          <div class="alert warn" style="margin-top:16px"><strong>Da confermare:</strong>
+          permesso di lavoro svizzero, domicilio attuale, disponibilità a trasferte,
+          certificazioni. Nel progetto vero questi campi decidono molti blocchi reali.</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:22px">
+        <button class="btn" data-goto="v-prefs">← Preferenze</button>
+        <button class="btn primary" id="searchBtn">Conferma profilo e cerca offerte →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCHING -->
+  <section class="view" id="v-searching">
+    <div class="card">
+      <h2>Ricerca in corso…</h2>
+      <p class="note">Simulazione. Nel progetto vero: le offerte arrivano da <strong>connettori e fonti
+      verificabili</strong> (API, feed ufficiali, pagine carriere, EURES) o da un <strong>link incollato da te</strong>.
+      Il tuo motore AI costruisce le query e valuta gli annunci trovati: <strong>non inventa offerte</strong>.
+      Un'eventuale API di ricerca web può essere anch'essa BYOK tua, oppure si usano connettori gratuiti/ufficiali.</p>
+      <div class="progress" role="progressbar" aria-label="Avanzamento ricerca"><i id="pbar"></i></div>
+      <ul class="plist" id="plist">
+        <li>Il tuo motore AI legge il CV (dati personali rimossi prima)</li>
+        <li>Normalizzazione skill (tassonomia ESCO) e costruzione query</li>
+        <li>Connettori fonti: raccolta offerte verificabili, duplicati rimossi</li>
+        <li>Il tuo motore valuta ogni offerta: skill, blocchi, compatibilità</li>
+        <li>Ranking spiegato, con stima costi prima delle analisi lunghe</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 OFFERS -->
+  <section class="view" id="v-offers">
+    <div class="row between"><h2>Offerte compatibili <span class="badge demo">6 offerte demo inventate</span></h2>
+      <span class="note" id="savedCount">Nessuna offerta salvata</span></div>
+    <p class="note">Aziende fittizie, punteggi simulati. I blocchi sono mostrati onestamente:
+    meglio saperlo prima del colloquio. Nessuna promessa di assunzione.</p>
+    <div class="filters" style="margin-top:14px">
+      <label>Zona / modalità
+        <select id="fZone"><option value="all">Tutte</option><option value="Ticino">Canton Ticino</option>
+        <option value="Varese">Provincia di Varese</option><option value="Remoto">Remoto</option></select></label>
+      <label>Ordina per
+        <select id="fSort"><option value="score">Compatibilità</option><option value="deadline">Scadenza più vicina</option></select></label>
+      <label>Solo salvate
+        <select id="fSaved"><option value="all">No, tutte</option><option value="saved">Sì, solo salvate</option></select></label>
+    </div>
+    <div class="offers" id="offers"></div>
+    <p class="note" id="noOffers" style="display:none">Nessuna offerta demo con questi filtri. Prova ad allargarli.</p>
+
+    <section class="block card" aria-labelledby="gapH">
+      <h2 id="gapH">Cosa sblocca più opportunità</h2>
+      <p class="note">Skill mancanti che compaiono in più offerte demo: studiare queste per prime
+      alza la compatibilità su più fronti contemporaneamente.</p>
+      <div id="gap" style="margin-top:16px"></div>
+    </section>
+  </section>
+
+  <!-- 5 DETAIL -->
+  <section class="view" id="v-detail">
+    <button class="btn small" data-goto="v-offers">← Tutte le offerte</button>
+    <div class="card" style="margin-top:14px">
+      <div class="row between"><div><h2 id="dTitle"></h2><p class="meta" id="dMeta"></p></div>
+        <span class="badge demo">Offerta demo</span></div>
+      <div class="score" style="margin-top:10px"><b id="dScore"></b>
+        <div class="scorebar"><i id="dScoreBar"></i></div><span class="note">compatibilità stimata</span></div>
+      <div id="dBlocker" style="margin-top:12px"></div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-tab="duties">Recap mansioni</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="compat">Recap compatibilità</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="study">Piano di studi</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="text">Testo offerta demo</button>
+      </div>
+      <div class="tabpane on" id="pane-duties"></div>
+      <div class="tabpane" id="pane-compat"></div>
+      <div class="tabpane" id="pane-study"></div>
+      <div class="tabpane" id="pane-text"></div>
+
+      <div class="row" style="margin-top:22px">
+        <button class="btn primary" id="genDuties">Genera recap mansioni</button>
+        <button class="btn primary" id="genCompat">Genera recap compatibilità</button>
+        <button class="btn primary" id="genStudy">Genera piano di studi</button>
+      </div>
+      <p class="note" style="margin-top:10px">Tre documenti separati e scaricabili, generati dal tuo motore
+      (<strong class="engineName">Modalità demo senza chiave</strong>). Nel progetto vero, prima di ogni
+      generazione lunga vedi la stima dei token/costi sul tuo provider.</p>
+      <div id="docOut"></div>
+    </div>
+  </section>
+
+  <!-- OPEN SOURCE -->
+  <section class="block" aria-labelledby="osH">
+    <h2 id="osH">Il progetto open source, in breve</h2>
+    <p class="lead" style="font-size:15.5px">Questo mockup simula tutto lato browser. Il progetto vero
+    sarà gratuito e a codice aperto: chiunque potrà usarlo online o installarlo in casa.
+    Il modello economico è semplice: <strong>chi ospita non paga i token di nessuno</strong> — il motore
+    AI lo collega ogni utente (BYOK), con modelli gratuiti o locali a costo zero se preferisce.</p>
+    <div class="arch">
+      <div class="how"><h3>Motore AI BYOK</h3><p>OpenRouter (OAuth o chiave personale, anche modelli :free),
+        endpoint OpenAI-compatible con la tua chiave, oppure modello locale Ollama/LM Studio.
+        L'utente paga solo il proprio provider, o zero con free/locale.</p></div>
+      <div class="how"><h3>Chiave solo tua</h3><p>La chiave sta nel browser dell'utente o nella sua
+        installazione self-host, mai sul server del progetto. Chiamate dirette browser → provider
+        quando possibile, revoca e cancellazione in ogni momento, tetto di spesa consigliato.</p></div>
+      <div class="how"><h3>Costi sotto controllo</h3><p>Stima token/costi prima delle generazioni lunghe.
+        Modello economico o :free per le analisi massive, modello migliore solo per i tre documenti finali.</p></div>
+      <div class="how"><h3>Connettori fonti offerte</h3><p>API e feed ufficiali, pagine carriere, ATS, EURES
+        e link incollato dall'utente. L'AI valuta gli annunci trovati, non li inventa. Eventuale API di
+        ricerca web anch'essa BYOK, o connettori gratuiti/ufficiali. Niente scraping fragile di LinkedIn/Indeed.</p></div>
+      <div class="how"><h3>Parsing CV + ESCO, matching spiegato</h3><p>Skill normalizzate con la tassonomia
+        europea ESCO; compatibilità con evidenze dal CV, gap e blocchi veri (permesso, domicilio,
+        titolo riconosciuto, lingua, laurea) e verdetto candidarsi / prepararsi / scartare.</p></div>
+      <div class="how"><h3>Docker / self-host</h3><p>Un comando e gira sul tuo computer o server, con la tua
+        chiave o il tuo modello locale. Niente candidature automatiche: decide sempre l'utente.
+        Licenza open source da decidere con la community (candidata: AGPL o MIT).</p></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Roadmap MVP</h3>
+      <ul class="road">
+        <li><b>0.1 — Mockup cliccabile</b> (questa pagina): flusso completo con dati demo e pannello BYOK simulato.</li>
+        <li><b>0.2 — Motore BYOK reale</b>: OpenRouter OAuth/chiave, endpoint compatibile, Ollama locale; chiave solo nel browser, stima costi.</li>
+        <li><b>0.3 — Parsing CV reale</b> PDF/DOCX con il motore dell'utente + profilo modificabile + ESCO.</li>
+        <li><b>0.4 — Primi 2–3 connettori</b> fonti offerte Italia/Ticino + valutazione AI e ranking spiegato.</li>
+        <li><b>0.5 — Tre documenti</b> recap mansioni, recap compatibilità e piano di studi in PDF/Markdown; offerte salvate, Docker e guida self-host.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROMPT + DESCRIPTION -->
+  <section class="block" aria-labelledby="prH">
+    <h2 id="prH">Prompt e descrizione del progetto</h2>
+    <p class="lead" style="font-size:15.5px">Pronti da copiare: la descrizione per presentare OpenSkillBridge
+    (README, GitHub, community) e il prompt per generare o far evolvere il progetto con un'AI.</p>
+    <div class="card">
+      <div class="row between"><h3>Descrizione del progetto</h3>
+        <div class="row"><button class="btn small" data-copy="descText">Copia</button>
+        <button class="btn small" data-dl="descText:openskillbridge-descrizione.md">Scarica .md</button></div></div>
+      <pre id="descText">OpenSkillBridge — dal CV alle offerte giuste, con il piano per prepararti.
+
+OpenSkillBridge è un portale open source e gratuito che trasforma un curriculum
+in opportunità concrete. Il motore AI lo mette l'utente (BYOK, Bring Your Own
+Key): chi ospita il portale NON paga i token di nessuno. Ogni utente collega
+il proprio motore — OpenRouter (OAuth o chiave personale, anche con modelli
+gratuiti :free), un endpoint OpenAI-compatible con la propria chiave, oppure
+un modello locale Ollama/LM Studio a costo token zero e privacy massima — e
+paga solo il proprio provider, in base al proprio uso.
+
+La chiave sta solo nel browser dell'utente o nella sua installazione
+self-host, mai sul server del progetto; quando possibile le chiamate vanno
+dirette dal browser al provider. L'utente può revocare o cancellare la chiave
+in ogni momento, impostare un tetto di spesa e vedere la stima dei costi
+prima delle generazioni lunghe: modello economico o :free per le analisi
+massive, modello migliore solo per i documenti finali.
+
+Flusso: l'utente carica il CV (PDF/DOCX), il suo motore AI ne estrae skill,
+esperienze e lingue, e l'utente corregge il profilo prima della ricerca.
+Le offerte arrivano da connettori e fonti verificabili (API, feed ufficiali,
+pagine carriere, ATS, EURES) o da un link incollato dall'utente: l'AI
+costruisce le query e valuta gli annunci trovati, non li inventa. Un'eventuale
+API di ricerca web può essere anch'essa BYOK dell'utente, oppure si usano
+connettori gratuiti/ufficiali.
+
+Cliccando su un'offerta, OpenSkillBridge genera TRE documenti separati e
+scaricabili (Markdown/testo e PDF):
+1) Recap mansioni — cosa farai davvero: attività, responsabilità, contesto,
+   requisiti obbligatori e preferenziali, condizioni, domande da fare.
+2) Recap di compatibilità — punteggio spiegato, skill presenti con evidenze
+   dal CV, skill mancanti, blocchi reali (permesso, domicilio, titolo
+   riconosciuto, lingua, laurea), rischi e verdetto: candidarsi,
+   prepararsi prima o scartare.
+3) Piano di studi dettagliato — priorità e sequenza per fasi, argomenti,
+   tempo stimato, esercizi pratici, risorse gratuite, checklist e possibili
+   domande da colloquio.
+
+In più, la vista "gap aggregato" mostra quali skill mancanti compaiono in più
+offerte: studiando quelle per prime si sbloccano più opportunità insieme.
+
+Privacy-first: dati personali rimossi prima dell'analisi, CV cancellabile,
+installabile in casa con Docker. Nessuna candidatura automatica: l'utente
+decide sempre. Primo mercato: Italia e Canton Ticino, dove permessi, lingue
+e titoli riconosciuti fanno la differenza tra un match vero e uno illusorio.</pre>
+      <div class="row between" style="margin-top:22px"><h3>Prompt per generare il progetto</h3>
+        <div class="row"><button class="btn small" data-copy="promptText">Copia</button>
+        <button class="btn small" data-dl="promptText:openskillbridge-prompt.md">Scarica .md</button></div></div>
+      <pre id="promptText">Sei un product engineer senior. Progetta e costruisci la MVP di
+"OpenSkillBridge", un portale open source e gratuito di job matching.
+
+MODELLO ECONOMICO (vincolante)
+Il progetto è gratuito e open source: chi lo ospita NON paga i token AI degli
+utenti. Architettura BYOK (Bring Your Own Key / Bring Your Own Engine): ogni
+utente collega il proprio motore AI e paga solo il proprio provider, oppure
+usa modelli gratuiti/locali a costo zero.
+
+MOTORE AI DELL'UTENTE (impostazioni prima dell'analisi)
+1. OpenRouter, consigliato per iniziare: collegamento OAuth oppure chiave API
+   personale; scelta del modello, inclusi i modelli gratuiti :free (con avviso
+   su limiti di richieste e code); tetto di spesa consigliato sulla chiave.
+2. Endpoint OpenAI-compatible personalizzato: base URL, modello, chiave
+   personale.
+3. Modello locale Ollama/LM Studio: base URL locale (es.
+   http://localhost:11434/v1), modello locale, nota CORS/OLLAMA_ORIGINS,
+   privacy massima, costo token zero.
+4. Modalità demo senza chiave: solo dati inventati ed etichettati, per provare
+   il flusso.
+Regole: la chiave sta solo nel browser dell'utente o nella sua installazione
+self-host, mai sul server del progetto; chiamate dirette browser -> provider
+quando possibile; l'utente può revocare/cancellare la chiave; stima token e
+costi prima delle generazioni lunghe; modello economico/:free per le analisi
+massive, modello migliore per i documenti finali.
+
+OBIETTIVO
+L'utente carica il curriculum; il suo motore AI ne valuta le skill, aiuta a
+costruire le query e valuta le offerte trovate dai connettori, proponendole
+in una lista ordinata per compatibilità spiegata. Cliccando su un'offerta, il
+portale genera TRE documenti separati e scaricabili:
+(a) Recap mansioni: cosa farà davvero nel ruolo, attività, responsabilità,
+    contesto, requisiti obbligatori/preferenziali, condizioni, domande da fare.
+(b) Recap di compatibilità: punteggio spiegato, skill presenti con evidenze
+    dal CV, skill mancanti, blocchi reali (permesso, domicilio, titolo
+    riconosciuto, lingua, laurea), rischi e verdetto candidarsi / prepararsi
+    prima / scartare.
+(c) Piano di studi dettagliato: priorità, argomenti, sequenza per fasi o
+    settimanale, tempo stimato, esercizi pratici, risorse gratuite, checklist
+    e possibili domande da colloquio.
+Ogni documento: anteprima pulita, download Markdown/testo, vista stampabile
+per PDF.
+
+RICERCA OFFERTE (onestà vincolante)
+L'AI da sola non deve inventare annunci. Le offerte arrivano da connettori e
+fonti verificabili (API, feed ufficiali, pagine carriere, ATS, EURES,
+servizi pubblici) o da un link incollato dall'utente. Eventuale API di
+ricerca web anch'essa BYOK dell'utente, oppure connettori gratuiti/ufficiali.
+Niente scraping fragile o contrario ai termini di LinkedIn/Indeed. Ogni
+offerta mostra fonte, link originale, scadenza; duplicati rimossi; offerte
+scadute o non confermate etichettate onestamente.
+
+FLUSSO OBBLIGATORIO
+1. Impostazioni motore AI (BYOK, vedi sopra) come primo passo, con spiegazione
+   semplice di chi paga cosa.
+2. Upload CV (PDF/DOCX) con drag-and-drop; badge: open source, gratis, BYOK,
+   zero costi token per chi ospita, privacy-first.
+3. Preferenze: zona, contratto, percentuale/orario, settore, lingue.
+4. Profilo estratto dal motore dell'utente e modificabile: skill come chip
+   rimuovibili/aggiungibili, esperienze, lingue, punti forti, dati da
+   confermare (permesso, domicilio, certificazioni).
+5. Ricerca con avanzamento visibile: lettura CV, normalizzazione skill
+   (tassonomia ESCO), query, connettori fonti, valutazione AI delle offerte,
+   controllo requisiti bloccanti, stima costi.
+6. Lista offerte con compatibilità SPIEGATA, filtri e ordinamento, offerte
+   salvabili, gap aggregato delle skill mancanti più frequenti.
+7. Dettaglio offerta con tab Recap mansioni / Recap compatibilità / Piano di
+   studi / Testo offerta e generazione separata dei tre documenti.
+
+VINCOLI
+- Open source, gratuito, self-host con Docker; nessun costo token per chi
+  ospita, mai.
+- Privacy: dati personali rimossi prima dell'analisi, CV cancellabile, chiave
+  mai sul server del progetto.
+- Primo mercato Italia/Canton Ticino: lingue, titoli riconosciuti, permessi,
+  domicilio e percentuale sono requisiti di primo livello.
+- Niente candidature automatiche, niente promesse di assunzione, niente
+  annunci inventati dall'AI.
+- UI in italiano semplice, responsive, accessibile, per non tecnici.
+
+PRIMO PASSO RICHIESTO
+Consegnami: (1) architettura e stack consigliati con motivazioni, inclusa la
+gestione BYOK/OpenRouter/Ollama e la sicurezza della chiave lato browser;
+(2) modello dati; (3) mockup cliccabile del flusso completo con dati demo
+chiaramente etichettati e pannello motore AI simulato (nessuna chiave vera
+richiesta o salvata); (4) roadmap MVP in 5 rilasci; (5) rischi principali
+(fonti offerte, qualità del matching, privacy, costi per l'utente) e come
+mitigarli.</pre>
+    </div>
+  </section>
+
+  <p class="note" style="margin-top:30px">OpenSkillBridge — mockup demo. Aziende, offerte, punteggi e
+  documenti generati sono inventati a scopo dimostrativo: non sono annunci reali e non promettono assunzioni.</p>
+  <div id="printarea"></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");
+  setTimeout(function(){t.classList.remove("on")},2600)}
+
+/* ---------- navigation ---------- */
+var stepOf={"v-engine":0,"v-upload":1,"v-prefs":2,"v-profile":3,"v-searching":4,"v-offers":4,"v-detail":5};
+var unlocked={"v-engine":true,"v-upload":true};
+function go(id){
+  if(!unlocked[id]){toast("Completa prima il passaggio precedente 🙂");return}
+  $$(".view").forEach(function(v){v.classList.toggle("on",v.id===id)});
+  $$(".step").forEach(function(s,i){
+    s.classList.toggle("on",i===stepOf[id]);
+    s.classList.toggle("done",i<stepOf[id]);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-goto]"); if(b) go(b.getAttribute("data-goto"));
+});
+function unlock(){["v-prefs","v-profile","v-searching","v-offers","v-detail"].forEach(function(v){unlocked[v]=true})}
+
+/* ---------- engine BYOK (simulato, nessuna chiave vera) ---------- */
+var ENGINES={
+  openrouter:"OpenRouter (tua chiave / modelli :free)",
+  custom:"Endpoint OpenAI-compatible (tua chiave)",
+  local:"Modello locale Ollama / LM Studio (costo token zero)",
+  demo:"Modalità demo senza chiave"
+};
+var engine="demo";
+function setEngine(name){
+  engine=name;
+  $$(".engine").forEach(function(c){
+    var on=c.getAttribute("data-engine")===name;
+    c.classList.toggle("sel",on);
+    c.setAttribute("aria-checked",on?"true":"false");
+    var tag=c.querySelector(".tag");
+    if(tag&&on&&name==="demo")tag.textContent="Selezionata";
+  });
+  $("#engineStatus").innerHTML="Motore scelto: <strong>"+ENGINES[name]+"</strong> (simulato: nessuna chiave salvata o inviata)";
+  $$(".engineName").forEach(function(el){el.textContent=ENGINES[name]});
+}
+$$(".engine").forEach(function(c){
+  c.addEventListener("click",function(e){
+    if(e.target.closest("input,select,button,label"))return;
+    setEngine(c.getAttribute("data-engine"));
+  });
+  c.addEventListener("keydown",function(e){
+    if((e.key==="Enter"||e.key===" ")&&e.target===c){e.preventDefault();setEngine(c.getAttribute("data-engine"))}
+  });
+  c.querySelectorAll("input,select").forEach(function(f){
+    f.addEventListener("focus",function(){setEngine(c.getAttribute("data-engine"))});
+  });
+});
+$("#orOauth").addEventListener("click",function(){
+  setEngine("openrouter");
+  toast("Simulazione: nel progetto vero si apre l'OAuth di OpenRouter e la chiave resta nel tuo browser");
+});
+$("#testEngine").addEventListener("click",function(){
+  toast(engine==="demo"?"Modalità demo: nessuna connessione da testare":
+    "Test simulato OK per "+ENGINES[engine]+" — nessuna chiamata reale effettuata");
+});
+$("#engineContinue").addEventListener("click",function(){go("v-upload")});
+
+/* ---------- upload ---------- */
+var drop=$("#drop"),file=$("#file");
+["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
+drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(f) showFile(f.name);
+});
+file.addEventListener("change",function(){ if(file.files[0]) showFile(file.files[0].name) });
+function showFile(name){
+  var ok=$("#fileok");ok.classList.add("on");
+  ok.innerHTML="📄 <strong>"+name.replace(/</g,"&lt;")+"</strong><br><span class='note'>File ricevuto solo in locale (mockup): nessun invio, nessuna lettura del contenuto. Per la demo useremo il profilo di esempio.</span>"+
+    "<div class='row' style='margin-top:10px'><button class='btn primary' id='contBtn'>Continua con le preferenze →</button></div>";
+  unlock();
+  $("#contBtn").addEventListener("click",function(){go("v-prefs")});
+}
+$("#demoBtn").addEventListener("click",function(){
+  unlock(); toast("CV demo caricato"); go("v-prefs");
+});
+
+/* ---------- prefs chips ---------- */
+$$("#zoneChips .chip, #langChips .chip").forEach(function(c){
+  c.addEventListener("click",function(){
+    c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")==="true"?"false":"true");
+  });
+});
+$("#toProfile").addEventListener("click",function(){go("v-profile")});
+
+/* ---------- profile skills ---------- */
+var skills=["Gestione progetti IT","Sistemi POS / casse","Integrazioni ERP","API REST","Python","SQL",
+  "PowerShell","PMS alberghieri","Pagamenti elettronici","Helpdesk","Formazione utenti","Analisi dati / BI"];
+function renderSkills(){
+  $("#skills").innerHTML=skills.map(function(s,i){
+    return "<span class='skill'>"+s+"<button aria-label='Rimuovi "+s+"' data-rm='"+i+"'>×</button></span>";
+  }).join("")||"<span class='note'>Nessuna skill: aggiungine almeno una.</span>";
+  $$("#skills [data-rm]").forEach(function(b){b.addEventListener("click",function(){
+    skills.splice(+b.getAttribute("data-rm"),1);renderSkills();
+  })});
+}
+renderSkills();
+$("#addSkill").addEventListener("click",function(){
+  var v=$("#newSkill").value.trim(); if(!v)return;
+  skills.push(v);$("#newSkill").value="";renderSkills();toast("Skill aggiunta: "+v);
+});
+$("#newSkill").addEventListener("keydown",function(e){if(e.key==="Enter")$("#addSkill").click()});
+
+/* ---------- search simulation ---------- */
+$("#searchBtn").addEventListener("click",function(){
+  go("v-searching");
+  var items=$$("#plist li"),bar=$("#pbar"),i=0;
+  items.forEach(function(li){li.className=""}); bar.style.width="0";
+  var timer=setInterval(function(){
+    if(i>0)items[i-1].className="done";
+    if(i>=items.length){clearInterval(timer);bar.style.width="100%";
+      setTimeout(function(){go("v-offers");toast("6 offerte demo trovate")},450);return}
+    items[i].className="act"; bar.style.width=((i+1)/items.length*100)+"%"; i++;
+  },620);
+});
+
+/* ---------- offers data (demo) ---------- */
+var OFFERS=[
+{id:1,title:"Project Manager POS & Retail Tech",company:"AlpenRetail Systems Sagl (demo)",zone:"Ticino",
+ place:"Mendrisio (TI) · ibrido",contract:"Tempo indeterminato",pct:"100%",deadline:"2027-01-20",source:"Fonte demo: pagina carriere",
+ score:92,have:["Sistemi POS / casse","Integrazioni ERP","Gestione progetti IT","API REST"],
+ miss:["Tedesco B1","Certificazione PMP"],blocker:"",
+ duties:["Guidare roll-out e aggiornamenti dei sistemi cassa nei punti vendita",
+   "Coordinare integrazioni tra POS, ERP e pagamenti elettronici",
+   "Formare i responsabili di negozio e raccogliere feedback operativi"],
+ must:["Esperienza pluriennale su sistemi POS retail","Gestione progetti con fornitori esterni","Italiano fluente, inglese lavorativo"],
+ nice:["Tedesco B1","Certificazione PMP o equivalente","Conoscenza del mercato retail svizzero"],
+ why:"Il tuo profilo demo copre quasi tutto il cuore del ruolo: POS, integrazioni ERP e gestione progetti sono esattamente le tue skill più forti.",
+ risks:["Il tedesco B1 è 'preferenziale' ma nei colloqui potrebbe pesare","Verifica trasferte tra sedi e reperibilità nei weekend di roll-out"],
+ ask:["Quanti punti vendita e con che cadenza di aggiornamento?","Il tedesco è usato con clienti o solo internamente?","Chi decide le priorità tra richieste dei negozi e roadmap IT?"],
+ study:[["Prima del colloquio","Tedesco operativo per il retail","6–8 ore","Vocabolario di cassa, assistenza e riunioni; frasi per gestire una call breve.","Simula una call di assistenza in tedesco di 5 minuti registrando l'audio.","Corso gratuito DW 'Nicos Weg' (livelli A1–B1)"],
+        ["Da rafforzare","Metodo di progetto strutturato (lessico PMP)","4 ore","WBS, registro rischi, stakeholder: i termini che i selezionatori si aspettano.","Riscrivi un tuo progetto demo in una pagina con ambito, rischi e milestone.","Materiali introduttivi gratuiti PMI / OpenPM"],
+        ["Nice to have","Pagamenti TWINT e QR-bill svizzeri","2 ore","Come funzionano incassi TWINT e fatturazione QR in Svizzera.","Disegna il flusso di un pagamento TWINT dalla cassa alla riconciliazione.","Documentazione pubblica TWINT e SIX"]],
+ questions:["Racconti un roll-out POS andato male: cosa ha fatto?","Come gestisce un responsabile negozio contrario al cambiamento?","Come documenta un'integrazione per chi verrà dopo di lei?"]},
+{id:2,title:"IT Specialist Hospitality (PMS & Pagamenti)",company:"LagoHotels Group SA (demo)",zone:"Ticino",
+ place:"Lugano (TI) · in sede",contract:"Tempo indeterminato",pct:"100%",deadline:"2027-01-15",source:"Fonte demo: ATS aziendale",
+ score:88,have:["PMS alberghieri","Pagamenti elettronici","Helpdesk","SQL"],
+ miss:["Sistemi SPA/booking engine","Tedesco B1"],blocker:"",
+ duties:["Assistenza IT a reception e reparti operativi di 3 strutture",
+   "Amministrazione PMS, channel manager e sistemi di pagamento",
+   "Piccole automazioni e report per la direzione"],
+ must:["Esperienza IT in hotel o resort","Conoscenza di un PMS","Disponibilità a turni di reperibilità"],
+ nice:["Tedesco o francese","Esperienza con sistemi SPA","Scripting Python/PowerShell"],
+ why:"PMS, pagamenti e helpdesk in ambito hospitality sono il tuo secondo blocco di esperienza demo: match molto diretto.",
+ risks:["Reperibilità serale/weekend da chiarire subito","Possibile richiesta di presenza in alta stagione senza ferie"],
+ ask:["Come è organizzata la reperibilità e come viene compensata?","Quali sistemi sono già in casa e quali da sostituire?","C'è un referente IT centrale o si è soli in struttura?"],
+ study:[["Prima del colloquio","Flussi PMS: prenotazione → check-in → conto → incasso","3 ore","Stati della prenotazione, addebiti, chiusure giornaliere, errori tipici.","Mappa su carta il percorso di un addebito dal ristorante al conto camera.","Guide gratuite dei principali PMS (documentazione pubblica)"],
+        ["Da rafforzare","Channel manager e booking engine","4 ore","Parità tariffaria, allotment, sincronizzazione disponibilità.","Confronta due channel manager in una tabella pro/contro.","Blog e webinar gratuiti di settore hospitality tech"],
+        ["Nice to have","Tedesco per l'accoglienza tecnica","5 ore","Frasi per ospiti e colleghi germanofoni su problemi tecnici comuni.","Prepara 10 frasi-tipo e ripetile ad alta voce.","DW 'Nicos Weg' + vocabolario hospitality"]],
+ questions:["Un ospite non riesce a pagare al check-out e c'è coda: cosa fa?","Come prioritizza tre richieste urgenti da reparti diversi?","Che automazione ha introdotto in un lavoro precedente?"]},
+{id:3,title:"Integration Specialist API (Retail & Hospitality)",company:"Connecta Labs Srl (demo)",zone:"Remoto",
+ place:"Remoto (IT/CH) · full remote",contract:"Tempo indeterminato",pct:"100%",deadline:"2027-02-02",source:"Fonte demo: feed API",
+ score:84,have:["API REST","Python","SQL","Integrazioni ERP"],
+ miss:["Docker","CI/CD (GitHub Actions)","Test automatici"],blocker:"",
+ duties:["Progettare e mantenere integrazioni API tra POS, PMS ed ERP dei clienti",
+   "Scrivere connettori e job di sincronizzazione dati",
+   "Supporto tecnico di secondo livello sulle integrazioni"],
+ must:["API REST e autenticazione (OAuth/API key)","Python o linguaggio equivalente","SQL e modellazione dati di base"],
+ nice:["Docker","CI/CD","Esperienza retail/hospitality"],
+ why:"API, Python e integrazioni sono già nel tuo profilo: ti manca soprattutto la parte DevOps leggera, colmabile in poche settimane.",
+ risks:["Ruolo più 'sviluppatore' che 'project manager': verifica quanto codice si scrive davvero","Full remote: chiarire fuso, reperibilità e incontri in presenza"],
+ ask:["Che percentuale del tempo è sviluppo nuovo vs manutenzione?","Avete code review e test automatici?","Quali integrazioni sono le più critiche oggi?"],
+ study:[["Prima del colloquio","Docker in pratica","6 ore","Immagini, container, volumi, docker compose per un piccolo servizio API.","Containerizza uno script Python che espone un endpoint REST.","Documentazione ufficiale Docker 'Get started' (gratuita)"],
+        ["Da rafforzare","Test automatici con pytest","4 ore","Test unitari e di integrazione su chiamate API simulate (mock).","Scrivi 5 test per un connettore demo con risposte simulate.","Documentazione pytest e tutorial gratuiti"],
+        ["Nice to have","CI/CD con GitHub Actions","3 ore","Pipeline build/test/deploy su push.","Crea un workflow che esegue i test a ogni commit.","Documentazione GitHub Actions"]],
+ questions:["Come gestisce un'API di terze parti che cambia senza preavviso?","Racconti un bug di sincronizzazione dati difficile da trovare.","Come documenta un connettore per il team di supporto?"]},
+{id:4,title:"Responsabile Sistemi Informativi Retail",company:"ValleShop Holding SA (demo)",zone:"Ticino",
+ place:"Bellinzona (TI) · in sede",contract:"Tempo indeterminato",pct:"100%",deadline:"2027-01-10",source:"Fonte demo: servizio pubblico impiego",
+ score:71,have:["Gestione progetti IT","Sistemi POS / casse","Analisi dati / BI"],
+ miss:["Tedesco C1","Gestione budget IT","Team management formale"],
+ blocker:"Blocco probabile: tedesco C1 richiesto come obbligatorio. Con un A1 demo, la candidatura rischia di fermarsi alla prima selezione.",
+ duties:["Strategia e budget dei sistemi informativi di 12 negozi",
+   "Gestione di un team IT di 4 persone",
+   "Rapporti con la direzione e con fornitori svizzeri e tedeschi"],
+ must:["Tedesco C1","Esperienza di gestione team e budget","Background retail multi-sede"],
+ nice:["Laurea in informatica o economia","Conoscenza normative CH su dati e pagamenti"],
+ why:"Le competenze tecniche e retail ci sono, ma il ruolo chiede un livello manageriale e linguistico superiore al profilo demo attuale.",
+ risks:["Tedesco C1 obbligatorio: blocco reale, non aggirabile con le sole skill tecniche","Salto di responsabilità: budget e team da gestire dal primo giorno"],
+ ask:["Il tedesco C1 è verificato in colloquio o è un requisito formale?","Quanto è grande il budget IT annuo?","Il team è già formato o da costruire?"],
+ study:[["Prima del colloquio","Valuta onestamente il tedesco","1 ora","Test di livello gratuito e piano realistico: da A1 a C1 servono molti mesi.","Fai un test di posizionamento online e annota il livello reale.","Test gratuiti Goethe-Institut / DW"],
+        ["Da rafforzare","Gestione budget IT e fornitori","5 ore","Capex/opex, TCO, negoziazione contratti di manutenzione.","Costruisci un budget IT demo per 5 negozi in un foglio di calcolo.","Risorse gratuite di IT management (OpenStax / corsi aperti)"],
+        ["Nice to have","People management di base","4 ore","Colloqui 1:1, feedback, delega.","Scrivi come condurresti il primo mese con un team nuovo.","Corsi gratuiti su piattaforme MOOC"]],
+ questions:["Come presenterebbe un piano IT triennale alla direzione?","Come gestisce un collaboratore in difficoltà?","Quale costo IT taglierebbe per primo e perché?"]},
+{id:5,title:"Consulente Applicativo ERP / POS",company:"NordSoft Consulting Srl (demo)",zone:"Varese",
+ place:"Varese (VA) · ibrido con trasferte",contract:"Tempo indeterminato",pct:"100%",deadline:"2027-01-28",source:"Fonte demo: pagina carriere",
+ score:79,have:["Integrazioni ERP","Sistemi POS / casse","Formazione utenti","SQL"],
+ miss:["Modulo contabilità ERP","Patente e trasferte frequenti"],blocker:"",
+ duties:["Analisi dei processi dei clienti retail e configurazione ERP/POS",
+   "Formazione degli utenti e go-live in sede cliente",
+   "Raccolta requisiti per personalizzazioni"],
+ must:["Esperienza su ERP o gestionali retail","Attitudine a formazione e contatto cliente","Disponibilità a trasferte in Lombardia/Piemonte"],
+ nice:["Conoscenza contabilità di base","Esperienza pre-vendita/demo"],
+ why:"Integrazioni, POS e formazione utenti coincidono con il tuo profilo; il gap principale è la contabilità applicata all'ERP.",
+ risks:["Trasferte frequenti: quantifica giorni fuori sede","Obiettivi commerciali impliciti da verificare"],
+ ask:["Quanti giorni al mese in trasferta, in media?","La formazione è in aula, in negozio o da remoto?","C'è una parte variabile legata alle vendite?"],
+ study:[["Prima del colloquio","Contabilità per consulenti applicativi","6 ore","Piano dei conti, scritture base, IVA, magazzino e movimenti.","Registra in un gestionale demo acquisto, vendita e reso.","Guide gratuite di contabilità per non contabili"],
+        ["Da rafforzare","Tecniche di demo e pre-vendita","3 ore","Struttura di una demo: problema → flusso → beneficio.","Prepara una demo di 10 minuti di un flusso cassa-magazzino.","Video gratuiti di product demo"],
+        ["Nice to have","SQL per report cliente","3 ore","Join, aggregazioni, viste per report vendite.","Scrivi 5 query di report su un database demo.","Tutorial SQL gratuiti (SQLBolt)"]],
+ questions:["Un cliente vuole una personalizzazione inutile: come lo gestisce?","Come prepara un go-live in un negozio che non può fermarsi?","Racconti una formazione andata male e cosa ha cambiato."]},
+{id:6,title:"AI Integration Specialist (processi aziendali)",company:"FutureOps Studio (demo)",zone:"Remoto",
+ place:"Remoto · progetti IT/CH",contract:"Freelance / consulenza",pct:"60–100%",deadline:"2027-02-10",source:"Fonte demo: community open source",
+ score:76,have:["API REST","Python","Analisi dati / BI","Gestione progetti IT"],
+ miss:["LLM API e prompt design","Docker","Valutazione qualità output AI"],
+ blocker:"Attenzione: contratto freelance. Verifica partita IVA / status in Svizzera e continuità dei progetti prima di candidarti.",
+ duties:["Integrare strumenti AI nei processi di clienti retail e hospitality",
+   "Prototipare automazioni con LLM via API e valutarne la qualità",
+   "Formare i team cliente sull'uso responsabile dell'AI"],
+ must:["Integrazioni API e automazione processi","Conoscenza pratica di almeno un LLM via API","Capacità di spiegare l'AI a non tecnici"],
+ nice:["Docker e deployment","Privacy/GDPR applicata all'AI","Portfolio di prototipi"],
+ why:"Il tuo mix di integrazioni, automazione e conoscenza dei processi retail/hospitality è raro: è il differenziale di questo ruolo.",
+ risks:["Freelance: reddito non garantito e gestione amministrativa propria","Mercato giovane: alcuni clienti chiedono 'AI' senza processo chiaro"],
+ ask:["I progetti sono già venduti o da costruire con il cliente?","Chi detiene la proprietà dei prototipi?","Che supporto date su contratti e fatturazione transfrontaliera?"],
+ study:[["Prima del colloquio","LLM via API: basi solide","8 ore","Prompt, contesto, output strutturato JSON, costi e limiti.","Costruisci un piccolo classificatore di ticket con output JSON.","Documentazione ufficiale dei provider LLM (gratuita)"],
+        ["Da rafforzare","Valutare la qualità degli output AI","4 ore","Dataset di test, criteri di accettazione, regressioni.","Crea 20 casi di test per un'automazione demo e misurane gli errori.","Guide gratuite su evals (blog tecnici aperti)"],
+        ["Nice to have","Privacy e AI: GDPR in pratica","3 ore","Minimizzazione dati, anonimizzazione, scelta del provider.","Anonimizza un CV demo rimuovendo i dati personali.","Guide gratuite del Garante Privacy"]],
+ questions:["Quando sconsiglia di usare un LLM in un processo?","Come misura se un'automazione AI funziona davvero?","Racconti un prototipo AI che ha dovuto fermare."]}
+];
+var saved={};
+var current=null;
+
+function chips(arr,cls){return arr.map(function(s){return "<span class='skill "+cls+"'>"+s+"</span>"}).join(" ")}
+function fmtDate(d){var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+
+function renderOffers(){
+  var z=$("#fZone").value,sort=$("#fSort").value,onlySaved=$("#fSaved").value==="saved";
+  var list=OFFERS.filter(function(o){
+    return (z==="all"||o.zone===z)&&(!onlySaved||saved[o.id]);
+  }).sort(function(a,b){return sort==="score"?b.score-a.score:a.deadline<b.deadline?-1:1});
+  $("#noOffers").style.display=list.length?"none":"block";
+  $("#offers").innerHTML=list.map(function(o){
+    return "<article class='offer'>"+
+      "<div class='row between'><h3>"+o.title+"</h3><span class='badge demo'>demo</span></div>"+
+      "<p class='meta'><strong>"+o.company+"</strong><br>"+o.place+" · "+o.contract+" · "+o.pct+
+      "<br>Scadenza demo: "+fmtDate(o.deadline)+" · "+o.source+"</p>"+
+      "<div class='score'><b>"+o.score+"%</b><div class='scorebar'><i style='width:"+o.score+"%'></i></div>"+
+      "<span class='note'>compatibilità</span></div>"+
+      "<div><span class='note'>Hai già:</span><div class='chipset' style='margin-top:5px'>"+chips(o.have,"have")+"</div></div>"+
+      "<div><span class='note'>Ti manca:</span><div class='chipset' style='margin-top:5px'>"+chips(o.miss,"miss")+"</div></div>"+
+      (o.blocker?"<div class='blocker'>⚠ "+o.blocker+"</div>":"")+
+      "<div class='row' style='margin-top:auto'>"+
+      "<button class='btn primary small' data-open='"+o.id+"'>Apri: mansioni, compatibilità, studio</button>"+
+      "<button class='btn small save' data-save='"+o.id+"' aria-pressed='"+!!saved[o.id]+"'>"+
+      (saved[o.id]?"★ Salvata":"☆ Salva")+"</button></div></article>";
+  }).join("");
+  $$("#offers [data-open]").forEach(function(b){b.addEventListener("click",function(){openOffer(+b.getAttribute("data-open"))})});
+  $$("#offers [data-save]").forEach(function(b){b.addEventListener("click",function(){
+    var id=+b.getAttribute("data-save");saved[id]=!saved[id];renderOffers();updateSaved();
+    toast(saved[id]?"Offerta salvata":"Offerta rimossa dai salvati");
+  })});
+}
+function updateSaved(){
+  var n=Object.keys(saved).filter(function(k){return saved[k]}).length;
+  $("#savedCount").textContent=n?n+" offerta/e salvata/e":"Nessuna offerta salvata";
+}
+["fZone","fSort","fSaved"].forEach(function(id){$("#"+id).addEventListener("change",renderOffers)});
+renderOffers();
+
+/* ---------- gap aggregato ---------- */
+(function(){
+  var count={};
+  OFFERS.forEach(function(o){o.miss.forEach(function(m){
+    var k=m.replace(/\s*\(.*\)/,"");count[k]=(count[k]||0)+1;
+  })});
+  var rows=Object.keys(count).map(function(k){return[k,count[k]]})
+    .sort(function(a,b){return b[1]-a[1]}).slice(0,6);
+  var max=rows[0][1];
+  $("#gap").innerHTML=rows.map(function(r){
+    return "<div class='gaprow'><strong>"+r[0]+"</strong>"+
+      "<div class='gapbar'><i style='width:"+(r[1]/max*100)+"%'></i></div>"+
+      "<span class='note'>in "+r[1]+" offerte demo</span></div>";
+  }).join("")+"<p class='note'>Esempio: rafforzare tedesco e Docker alza la compatibilità su più offerte insieme, più di una skill richiesta da un solo annuncio.</p>";
+})();
+
+/* ---------- detail ---------- */
+function listHtml(arr){return "<ul class='tight'>"+arr.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>"}
+var EVIDENCE={
+  "Gestione progetti IT":"ruolo demo da Project Manager POS & IT, 8 anni",
+  "Sistemi POS / casse":"roll-out e integrazioni cassa nel profilo demo",
+  "Integrazioni ERP":"integrazioni POS/ERP citate tra le esperienze demo",
+  "API REST":"automazioni e integrazioni API nel profilo demo",
+  "Python":"scripting e automazione citati nel profilo demo",
+  "SQL":"reportistica e interrogazioni dati nel profilo demo",
+  "PMS alberghieri":"IT Specialist hospitality demo, 4 anni",
+  "Pagamenti elettronici":"pagamenti in ambito hospitality/retail demo",
+  "Helpdesk":"assistenza utenti in strutture ricettive demo",
+  "Formazione utenti":"formazione responsabili di negozio demo",
+  "Analisi dati / BI":"reportistica operativa nel profilo demo"
+};
+function verdict(o){
+  if(o.score>=85)return{cls:"go",label:"Verdetto: candidati",
+    text:"Compatibilità alta e nessun blocco duro: vale la pena candidarsi e preparare i gap minori in parallelo."};
+  if(o.score>=75)return{cls:"prep",label:"Verdetto: preparati, poi candidati",
+    text:"Base solida con gap colmabili: studia i punti prioritari del piano e candidati senza aspettare la perfezione."};
+  return{cls:"skip",label:"Verdetto: preparati prima o valuta di scartare",
+    text:"Gap o blocchi rilevanti rispetto al profilo attuale: candidarsi ora ha poche probabilità; meglio colmare prima i requisiti duri."};
+}
+function openOffer(id){
+  current=OFFERS.filter(function(o){return o.id===id})[0];
+  var o=current;
+  $("#dTitle").textContent=o.title;
+  $("#dMeta").innerHTML="<strong>"+o.company+"</strong> · "+o.place+" · "+o.contract+" · "+o.pct+
+    " · scadenza demo "+fmtDate(o.deadline)+" · "+o.source;
+  $("#dScore").textContent=o.score+"%";
+  $("#dScoreBar").style.width=o.score+"%";
+  $("#dBlocker").innerHTML=o.blocker?"<div class='blocker'>⚠ "+o.blocker+"</div>":"";
+  var v=verdict(o);
+  $("#pane-duties").innerHTML=
+    "<h3>Cosa farai davvero</h3>"+listHtml(o.duties)+
+    "<h3 style='margin-top:14px'>Contesto e condizioni</h3><p>"+o.contract+" · "+o.pct+" · "+o.place+
+    " · scadenza demo "+fmtDate(o.deadline)+" · "+o.source+".</p>"+
+    "<div class='two' style='margin-top:14px'><div><h3>Requisiti obbligatori</h3>"+listHtml(o.must)+"</div>"+
+    "<div><h3>Requisiti preferenziali</h3>"+listHtml(o.nice)+"</div></div>"+
+    "<h3 style='margin-top:16px'>Domande da fare al datore</h3>"+listHtml(o.ask);
+  $("#pane-compat").innerHTML=
+    "<div class='verdict "+v.cls+"'>"+v.label+" — "+o.score+"%<br><span style='font-weight:500'>"+v.text+"</span></div>"+
+    "<h3>Perché questo punteggio</h3><p>"+o.why+"</p>"+
+    "<h3>Skill presenti, con evidenze dal CV demo</h3><ul class='tight'>"+
+    o.have.map(function(s){return "<li><strong>"+s+"</strong> — "+(EVIDENCE[s]||"presente nel profilo demo estratto")+"</li>"}).join("")+"</ul>"+
+    "<h3 style='margin-top:14px'>Skill mancanti</h3><div class='chipset'>"+chips(o.miss,"miss")+"</div>"+
+    (o.blocker?"<div class='blocker' style='margin-top:14px'>⚠ Blocco reale: "+o.blocker+"</div>":
+      "<p class='note' style='margin-top:14px'>Nessun blocco duro rilevato su permesso, domicilio, titolo, lingua o laurea in questa offerta demo.</p>")+
+    "<h3 style='margin-top:16px'>Rischi da verificare</h3>"+listHtml(o.risks);
+  $("#pane-study").innerHTML=
+    "<h3>Sequenza suggerita</h3><ol class='tight'>"+
+    o.study.map(function(s,i){return "<li><strong>Fase "+(i+1)+" ("+s[0].toLowerCase()+", "+s[2]+"):</strong> "+s[1]+"</li>"}).join("")+"</ol>"+
+    o.study.map(function(s){
+    return "<div class='study'><span class='when'>"+s[0]+" · "+s[2]+"</span><h3 style='margin-top:4px'>"+s[1]+"</h3>"+
+      "<p><strong>Cosa sapere:</strong> "+s[3]+"</p>"+
+      "<p><strong>Esercizio pratico:</strong> "+s[4]+"</p>"+
+      "<p><strong>Risorsa gratuita:</strong> "+s[5]+"</p></div>";
+  }).join("")+"<h3>Checklist di preparazione</h3><ul class='checklist'>"+
+    o.study.map(function(s){return "<li>"+s[1]+" — esercizio completato e riassunto in 5 righe</li>"}).join("")+
+    "<li>Simulazione colloquio con le domande qui sotto</li></ul>"+
+    "<h3>Possibili domande da colloquio</h3>"+listHtml(o.questions);
+  $("#pane-text").innerHTML="<div class='alert info'>Testo inventato per la demo: nel progetto vero qui "+
+    "trovi l'annuncio originale con link alla fonte.</div><p style='margin-top:14px'><strong>"+o.company+
+    "</strong> cerca <strong>"+o.title+"</strong> ("+o.place+", "+o.contract+", "+o.pct+").</p>"+
+    "<p>La figura si occuperà di: "+o.duties.join("; ").toLowerCase()+".</p>"+
+    "<p>Requisiti: "+o.must.join("; ").toLowerCase()+". Costituiscono titolo preferenziale: "+
+    o.nice.join("; ").toLowerCase()+".</p><p class='note'>Scadenza demo: "+fmtDate(o.deadline)+" · "+o.source+"</p>";
+  $("#docOut").innerHTML="";
+  $$(".tab").forEach(function(t){t.setAttribute("aria-selected",t.getAttribute("data-tab")==="duties"?"true":"false")});
+  $$(".tabpane").forEach(function(p){p.classList.toggle("on",p.id==="pane-duties")});
+  go("v-detail");
+}
+$$(".tab").forEach(function(t){t.addEventListener("click",function(){
+  $$(".tab").forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false")});
+  $$(".tabpane").forEach(function(p){p.classList.toggle("on",p.id==="pane-"+t.getAttribute("data-tab"))});
+})});
+
+/* ---------- documents ---------- */
+function docHead(o){
+  return "**Azienda:** "+o.company+" (demo)\n**Sede:** "+o.place+
+  "\n**Contratto:** "+o.contract+" · "+o.pct+"\n**Scadenza:** "+fmtDate(o.deadline)+
+  "\n**Motore AI:** "+ENGINES[engine]+" (mockup: generazione simulata, nessun token consumato)\n";
+}
+function mdDuties(o){
+  return "# Recap mansioni — "+o.title+"\n\n"+docHead(o)+
+  "\n## Cosa farai davvero\n"+o.duties.map(function(x){return "- "+x}).join("\n")+
+  "\n\n## Requisiti obbligatori\n"+o.must.map(function(x){return "- "+x}).join("\n")+
+  "\n\n## Requisiti preferenziali\n"+o.nice.map(function(x){return "- "+x}).join("\n")+
+  "\n\n## Condizioni\n- "+o.contract+" · "+o.pct+"\n- "+o.place+"\n- Scadenza: "+fmtDate(o.deadline)+
+  "\n\n## Domande da fare al datore\n"+o.ask.map(function(x){return "- "+x}).join("\n")+
+  "\n\n---\nDocumento demo generato da OpenSkillBridge (mockup). Offerta inventata.\n";
+}
+function mdCompat(o){
+  var v=verdict(o);
+  return "# Recap di compatibilità — "+o.title+"\n\n"+docHead(o)+
+  "\n## Verdetto\n**"+v.label+" — "+o.score+"%**\n\n"+v.text+
+  "\n\n## Perché questo punteggio\n"+o.why+
+  "\n\n## Skill presenti (evidenze dal CV)\n"+
+  o.have.map(function(s){return "- **"+s+"** — "+(EVIDENCE[s]||"presente nel profilo demo estratto")}).join("\n")+
+  "\n\n## Skill mancanti\n"+o.miss.map(function(x){return "- "+x}).join("\n")+
+  "\n\n## Blocchi reali\n"+(o.blocker?"> ⚠ "+o.blocker:
+    "Nessun blocco duro rilevato su permesso, domicilio, titolo riconosciuto, lingua o laurea (demo).")+
+  "\n\n## Rischi da verificare\n"+o.risks.map(function(x){return "- "+x}).join("\n")+
+  "\n\n---\nDocumento demo generato da OpenSkillBridge (mockup). Offerta inventata.\n";
+}
+function mdStudy(o){
+  return "# Piano di studi dettagliato — "+o.title+"\n\n"+docHead(o)+
+  "\n**Skill da colmare:** "+o.miss.join(", ")+
+  "\n\n## Sequenza suggerita\n"+o.study.map(function(s,i){
+    return (i+1)+". Fase "+(i+1)+" ("+s[0].toLowerCase()+", "+s[2]+"): "+s[1];
+  }).join("\n")+"\n\n"+o.study.map(function(s){
+    return "## "+s[0]+": "+s[1]+" ("+s[2]+")\n- **Cosa sapere:** "+s[3]+
+    "\n- **Esercizio pratico:** "+s[4]+"\n- **Risorsa gratuita:** "+s[5];
+  }).join("\n\n")+"\n\n## Checklist di preparazione\n"+
+  o.study.map(function(s){return "- [ ] "+s[1]+" — esercizio completato e riassunto in 5 righe"}).join("\n")+
+  "\n- [ ] Simulazione colloquio con le domande qui sotto"+
+  "\n\n## Possibili domande da colloquio\n"+
+  o.questions.map(function(x){return "- "+x}).join("\n")+
+  "\n\n---\nDocumento demo generato da OpenSkillBridge (mockup). Offerta inventata.\n";
+}
+function download(name,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown"}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function showDoc(kind){
+  var o=current; if(!o)return;
+  var out=$("#docOut");
+  out.innerHTML="<div class='doc'><p class='note'>Generazione simulata in corso…</p>"+
+    "<div class='progress'><i id='dbar'></i></div></div>";
+  var bar=$("#dbar"),w=0;
+  var t=setInterval(function(){w+=34;bar.style.width=Math.min(w,100)+"%";
+    if(w>=100){clearInterval(t);renderDoc(kind)}},260);
+}
+var DOCS={
+  duties:{title:"Documento 1 — Recap mansioni",file:"recap-mansioni-",fn:function(o){return mdDuties(o)}},
+  compat:{title:"Documento 2 — Recap di compatibilità",file:"recap-compatibilita-",fn:function(o){return mdCompat(o)}},
+  study:{title:"Documento 3 — Piano di studi dettagliato",file:"piano-studi-",fn:function(o){return mdStudy(o)}}
+};
+function renderDoc(kind){
+  var o=current,d=DOCS[kind];
+  var md=d.fn(o);
+  var fname=d.file+o.title.toLowerCase().replace(/[^a-z0-9]+/g,"-")+".md";
+  var estTokens=Math.round(md.length/4);
+  $("#docOut").innerHTML="<div class='doc'><div class='row between'><h3>"+d.title+
+    "</h3><span class='badge demo'>anteprima demo</span></div>"+
+    "<p class='note' style='margin-top:8px'>Generato (simulato) con: <strong>"+ENGINES[engine]+
+    "</strong>. Stima demo del documento: ~"+estTokens+" token — nel progetto vero la stima costi "+
+    "sul tuo provider compare <em>prima</em> della generazione, e con modelli :free o locali il costo è zero.</p>"+
+    "<pre style='margin-top:12px'>"+md.replace(/</g,"&lt;")+"</pre>"+
+    "<div class='row' style='margin-top:14px'>"+
+    "<button class='btn primary small' id='dlDoc'>Scarica testo / Markdown</button>"+
+    "<button class='btn small' id='cpDoc'>Copia documento</button>"+
+    "<button class='btn small' id='prDoc'>Vista stampabile (PDF)</button></div>"+
+    "<p class='note' style='margin-top:10px'>Nel progetto vero: PDF impaginato con un clic. "+
+    "Qui scarichi il Markdown o apri la vista stampabile e salvi in PDF dal browser.</p></div>";
+  $("#dlDoc").addEventListener("click",function(){download(fname,md);toast("Documento scaricato")});
+  $("#cpDoc").addEventListener("click",function(){copyText(md)});
+  $("#prDoc").addEventListener("click",function(){
+    var pa=$("#printarea");
+    pa.style.display="block";
+    pa.innerHTML="<div class='doc' style='background:#fff;color:#111'><h3>Vista pulita del documento</h3>"+
+      "<pre style='background:#fff;color:#111'>"+md.replace(/</g,"&lt;")+"</pre>"+
+      "<p class='note'>Per il PDF: scarica il Markdown qui sopra, oppure stampa questa pagina dal browser e salva come PDF.</p></div>";
+    pa.scrollIntoView({behavior:"smooth"});
+    toast("Vista pulita pronta");
+  });
+  $("#docOut").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#genDuties").addEventListener("click",function(){showDoc("duties")});
+$("#genCompat").addEventListener("click",function(){showDoc("compat")});
+$("#genStudy").addEventListener("click",function(){showDoc("study")});
+
+/* ---------- copy / download prompt & description ---------- */
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast("Copiato negli appunti")},
+      function(){fallbackCopy(text)});
+  }else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");toast("Copiato negli appunti")}
+  catch(e){toast("Copia non riuscita: seleziona il testo a mano")}
+  ta.remove();
+}
+$$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){
+  copyText(document.getElementById(b.getAttribute("data-copy")).textContent);
+})});
+$$("[data-dl]").forEach(function(b){b.addEventListener("click",function(){
+  var p=b.getAttribute("data-dl").split(":");
+  download(p[1],document.getElementById(p[0]).textContent);
+  toast("File scaricato");
+})});
+</script>
+</body>
+</html>

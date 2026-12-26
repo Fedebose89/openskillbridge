@@ -1,0 +1,24 @@
+{
+  "_note": "DEMO DATA — invented company and offer, not a real listing.",
+  "id": "demo-001",
+  "title": "Project Manager POS & Retail Tech",
+  "company": "AlpenRetail Systems Sagl (demo)",
+  "place": "Mendrisio (TI)",
+  "work_mode": "hybrid",
+  "contract": "Tempo indeterminato",
+  "workload_pct": 100,
+  "published_at": "2026-12-20",
+  "deadline": "2027-01-20",
+  "description": "Demo: guidare roll-out e aggiornamenti dei sistemi cassa, coordinare integrazioni POS/ERP/pagamenti, formare i responsabili di negozio.",
+  "requirements": [
+    "Esperienza pluriennale su sistemi POS retail",
+    "Gestione progetti con fornitori esterni",
+    "Italiano fluente, inglese lavorativo",
+    "Tedesco B1 preferenziale",
+    "Certificazione PMP o equivalente preferenziale"
+  ],
+  "source_name": "Fonte demo: pagina carriere",
+  "source_url": "https://example.invalid/jobs/demo-001",
+  "language": "it",
+  "status": "open"
+}

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use OpenSkillBridge in research or teaching, please cite it as below."
+title: "OpenSkillBridge"
+abstract: "Open source, free, BYOK portal that turns a CV into compatible job offers plus a duties recap, a compatibility recap and a detailed study plan."
+type: software
+authors:
+  - family-names: "Bosetti"
+    given-names: "Federico"
+license: MIT
+repository-code: "https://github.com/Fedebose89/openskillbridge"
+keywords:
+  - job-search
+  - cv-analysis
+  - skill-gap
+  - byok
+  - openrouter
+  - open-source

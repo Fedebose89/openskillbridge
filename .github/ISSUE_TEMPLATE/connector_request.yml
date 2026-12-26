@@ -1,0 +1,36 @@
+name: Job source connector request
+description: Propose a legal, verifiable job source (country, sector, board, ATS, public service)
+title: "[connector] "
+labels: ["connector"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source name and URL
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Access method
+      options:
+        - Official API
+        - Public feed (RSS/XML/JSON)
+        - Employer career pages / ATS public listings
+        - Public employment service
+        - User-pasted link only
+        - Other (explain below)
+    validations:
+      required: true
+  - type: textarea
+    id: terms
+    attributes:
+      label: Terms of use
+      description: Link to the source terms. Does automated access / reuse of listings comply? Any rate limits or attribution rules?
+    validations:
+      required: true
+  - type: textarea
+    id: coverage
+    attributes:
+      label: Coverage
+      description: Country/region, sectors, languages, approximate volume, deadline field available?

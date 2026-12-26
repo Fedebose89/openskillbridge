@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the mockup, docs or (future) app does not work
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Never attach a real CV or an API key. Use demo data only."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      description: Mockup step / page / document, browser and OS.
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: AI engine mode
+      options:
+        - Demo (no key)
+        - OpenRouter
+        - OpenAI-compatible endpoint
+        - Local (Ollama / LM Studio)
+        - Not applicable (docs)

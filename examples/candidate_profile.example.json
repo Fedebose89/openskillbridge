@@ -1,0 +1,26 @@
+{
+  "_note": "DEMO DATA — invented candidate, not a real person.",
+  "headline": "Project Manager POS & IT (demo)",
+  "years_experience": 12,
+  "roles": [
+    {"title": "Project Manager IT / POS Specialist", "sector": "Retail & Hospitality", "years": 10, "evidence": "Demo CV: roll-out sistemi cassa e integrazioni ERP"}
+  ],
+  "skills": [
+    {"name": "Sistemi POS", "level": "esperto", "evidence": "Demo CV: gestione casse multi-sede"},
+    {"name": "Integrazioni ERP", "level": "avanzato", "evidence": "Demo CV: flussi POS-ERP e pagamenti"},
+    {"name": "API REST", "level": "avanzato", "evidence": "Demo CV: integrazioni via API"},
+    {"name": "Python", "level": "intermedio", "evidence": "Demo CV: automazioni e report"},
+    {"name": "SQL", "level": "intermedio", "evidence": "Demo CV: analisi dati vendite"}
+  ],
+  "languages": [
+    {"name": "Italiano", "level": "madrelingua"},
+    {"name": "Inglese", "level": "B2"},
+    {"name": "Tedesco", "level": "A2"}
+  ],
+  "qualifications": [
+    {"name": "Diploma tecnico (demo)", "year": 2005, "recognised_where": "non specificato"}
+  ],
+  "constraints": {"work_permit": "non specificato", "domicile": "non specificato", "driving_licence": "B"},
+  "target_roles": ["Project Manager POS", "IT Specialist Hospitality", "Integration Specialist"],
+  "missing_info": ["Permesso di lavoro", "Disponibilità a trasferte"]
+}
