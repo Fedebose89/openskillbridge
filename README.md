@@ -2,7 +2,7 @@
 
 **Upload your CV. Bring your own AI engine. Get job offers that actually fit — and a study plan for the gaps.**
 
-[Leggi in italiano](README.it.md) · [Product spec](docs/PRODUCT_SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+[▶ Live demo](https://fedebose89.github.io/openskillbridge/) · [Leggi in italiano](README.it.md) · [Product spec](docs/PRODUCT_SPEC.md) · [Architecture](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
 ![OpenSkillBridge mockup: choose your own AI engine (BYOK) before uploading a CV](docs/assets/01-connect-ai-engine.png)
 

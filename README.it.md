@@ -2,7 +2,7 @@
 
 **Carica il CV. Collega il tuo motore AI. Ricevi offerte di lavoro davvero compatibili — e un piano di studi per colmare le lacune.**
 
-[Read in English](README.md) · [Specifica prodotto](docs/PRODUCT_SPEC.md) · [Architettura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contribuire](CONTRIBUTING.md)
+[▶ Demo dal vivo](https://fedebose89.github.io/openskillbridge/) · [Read in English](README.md) · [Specifica prodotto](docs/PRODUCT_SPEC.md) · [Architettura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Contribuire](CONTRIBUTING.md)
 
 ![Mockup OpenSkillBridge: collega il tuo motore AI (BYOK) prima di caricare il CV](docs/assets/01-connect-ai-engine.png)
 
